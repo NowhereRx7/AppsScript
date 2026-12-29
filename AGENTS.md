@@ -11,7 +11,7 @@ This is a Google Apps Script (clasp-managed) workspace: two independent bound-sc
 - `.gitignore` ignores everything (`*`) and re-allows only specific extensions/paths; new file types (e.g. `.ts`, `.css`, `*.json` beyond `appsscript.json`) will be silently untracked unless added there.
 - eslint config sets `"type": "commonjs"` semantics; GAS files use `sourceType: "script"` and `no-undef`/`no-unused-vars` are OFF — don't add top-level imports, and don't expect the linter to catch undefined globals (GAS globals come from `eslint-plugin-googleappsscript`).
 - `Stocks/appsscript.json` requires the OAuth2 library (id `1B7FSrk5Zi6L1rSxxTDgDEUsPzlukDsi4KGuTMorsTQHhGBzBkMun4iDF`) plus script properties `schwab_apikey`/`schwab_secret` — code fails at runtime without them; `Stocks/Code.js:onOpen()` is the menu entry point.
-- `Computers_Sheet/appsscript.json` webapp is `ANYONE_ANONYMOUS` with token check in `WebEndpoint.js:doGet()` (placeholder token `THIS_NEEDS_A_GOOD_TOKEN`); that endpoint is currently unused/dormant.
+- `Computers_Sheet/appsscript.json` webapp is `ANYONE_ANONYMOUS` with key check in `WebEndpoint.js:doGet()` (key read from the `web_endpoint_key` script property; unset = deny all); that endpoint is currently unused/dormant.
 - `Computers_Sheet` protects tabs `Config` and `TxnLog` from programmatic writes (see `SidebarImporter.js:PROTECTED_TABS`); `Code.js:autoFillRowUuidOnEdit` also skips them.
 - Spreadsheet tab-name coupling is hard-coded: `Stocks` expects tabs `Positions`, `DivTx`, `SymDesc` and a tab matching `/^Individual_XXX611_Transactions_/`; `TaxLots.js` FIFO logic depends on those exact names.
 - `Stocks/TaxLots.js` intentionally filters the `$$$$` cash pseudo-symbol row; keep it when touching position logic.

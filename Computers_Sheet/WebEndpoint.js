@@ -1,20 +1,25 @@
 /**
  * Serves live Google Sheets data as structured JSON for AI web-fetch tools.
  * Usage:
- *   Single tab:  <WEB_APP_URL>?key=YOUR_SECRET_TOKEN&tab=Positions
- *   All tabs:    <WEB_APP_URL>?key=YOUR_SECRET_TOKEN
- * 
+ *   Single tab:  <WEB_APP_URL>?key=YOUR_SECRET_KEY&tab=Positions
+ *   All tabs:    <WEB_APP_URL>?key=YOUR_SECRET_KEY
+ *
+ * The access key is read from the `web_endpoint_key` script property
+ * (Project Settings → Script properties). When the property is unset,
+ * ALL requests are denied.
+ *
  * Currently not used because google search AI blocks scripts URL.
  * May be useful later for my LLMs. Deployment will need to be redone though.
- * 
+ *
  */
 
 function doGet(e) {
-  const API_TOKEN = 'THIS_NEEDS_A_GOOD_TOKEN';
-  const params = (e && e.parameter) ? e.parameter : {};
+  const apiKey =
+    PropertiesService.getScriptProperties().getProperty("web_endpoint_key");
+  const params = e && e.parameter ? e.parameter : {};
 
-  if (params.key !== API_TOKEN) {
-    return jsonResponse({ error: 'Unauthorized' });
+  if (!apiKey || params.key !== apiKey) {
+    return jsonResponse({ error: "Unauthorized" });
   }
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -24,11 +29,11 @@ function doGet(e) {
   if (requestedTab) {
     const sheet = ss.getSheetByName(requestedTab);
     if (!sheet) {
-      return jsonResponse({ error: 'Tab not found: ' + requestedTab });
+      return jsonResponse({ error: "Tab not found: " + requestedTab });
     }
     output[requestedTab] = serializeSheet(sheet);
   } else {
-    ss.getSheets().forEach(sheet => {
+    ss.getSheets().forEach((sheet) => {
       // Optional: skip hidden tabs
       if (!sheet.isSheetHidden()) {
         output[sheet.getName()] = serializeSheet(sheet);
@@ -38,7 +43,7 @@ function doGet(e) {
 
   return jsonResponse({
     updatedAt: new Date().toISOString(),
-    tabs: output
+    tabs: output,
   });
 }
 
@@ -58,7 +63,7 @@ function serializeSheet(sheet) {
 
     for (let c = 0; c < headers.length; c++) {
       const val = values[r][c];
-      if (val !== '') {
+      if (val !== "") {
         rowObj[headers[c]] = val;
         hasData = true;
       }
@@ -71,7 +76,7 @@ function serializeSheet(sheet) {
 }
 
 function jsonResponse(payload) {
-  return ContentService
-    .createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
+    ContentService.MimeType.JSON,
+  );
 }
