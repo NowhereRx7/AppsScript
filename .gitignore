@@ -1,0 +1,33 @@
+# Ignore everything by default
+*
+
+# Allow traversing subdirectories (except node_modules)
+!*/
+node_modules/
+**/node_modules/
+
+# Track shared root configuration files
+!.gitignore
+!eslint.config.mjs
+!package.json
+!package-lock.json
+
+# Track agent documentation and plans
+!*.md
+!.roo/
+!.roo/**
+
+# Track clasp project bindings (scriptIds are public identifiers, not secrets)
+!**/.clasp.json
+
+# Track Apps Script project source and manifest files in subfolders
+!*.js
+!*.gs
+!*.ts
+!*.html
+!*.css
+!appsscript.json
+
+# Never track credentials or personal editor state
+**/.clasprc.json
+*.code-profile

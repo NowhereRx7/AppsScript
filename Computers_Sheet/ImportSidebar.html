@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; padding: 10px; background: #1e1e1e; color: #e0e0e0; font-size: 12px; }
+    .hdr { font-weight: 600; font-size: 13px; margin-bottom: 6px; color: #fff; }
+    textarea {
+      width: 100%; height: 220px; resize: vertical;
+      background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c;
+      border-radius: 4px; padding: 6px; font-family: Consolas, monospace; font-size: 11px;
+    }
+    textarea:focus { outline: none; border-color: #0e639c; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    button {
+      flex: 1; padding: 6px 8px; border: none; border-radius: 4px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    #btnDry { background: #3a3d41; color: #fff; }
+    #btnDry:hover { background: #4a4d52; }
+    #btnApply { background: #0e639c; color: #fff; }
+    #btnApply:hover { background: #1177bb; }
+    #btnClear { flex: 0 0 auto; background: #2d2d2d; color: #aaa; padding: 6px 10px; }
+    #btnClear:hover { color: #fff; background: #3c3c3c; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #out {
+      margin-top: 10px; padding: 8px; border-radius: 4px;
+      background: #252526; border: 1px solid #333;
+      max-height: calc(100vh - 305px); overflow-y: auto;
+      white-space: pre-wrap; font-family: Consolas, monospace; font-size: 11px; line-height: 1.4;
+    }
+    .ok { color: #4ec9b0; }
+    .err { color: #f48771; }
+    .warn { color: #cca700; }
+  </style>
+</head>
+<body>
+  <div class="hdr">JSON Batch Importer</div>
+  <textarea id="jsonBox" placeholder='Paste JSON array here...' spellcheck="false"></textarea>
+  <div class="row">
+    <button id="btnDry" onclick="runBatch(true)">Dry Run</button>
+    <button id="btnApply" onclick="runBatch(false)">Apply</button>
+    <button id="btnClear" onclick="clearBox()" title="Clear">✕</button>
+  </div>
+  <div id="out">Ready. Paste JSON and click Dry Run or Apply.</div>
+
+  <script>
+    const box = document.getElementById('jsonBox');
+    const out = document.getElementById('out');
+    const btns = [document.getElementById('btnDry'), document.getElementById('btnApply'), document.getElementById('btnClear')];
+
+    function setBusy(busy) { btns.forEach(b => b.disabled = busy); }
+    function clearBox() { box.value = ''; out.className = ''; out.textContent = 'Cleared.'; box.focus(); }
+
+    function runBatch(dryRun) {
+      const raw = box.value.trim();
+      if (!raw) { out.className = 'warn'; out.textContent = 'Box is empty.'; return; }
+
+      // Client-side JSON syntax check before hitting server
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          out.className = 'err'; out.textContent = 'ERROR: Root must be a non-empty JSON array [...].'; return;
+        }
+      } catch (e) {
+        out.className = 'err'; out.textContent = 'JSON Syntax Error:\n' + e.message; return;
+      }
+
+      setBusy(true);
+      out.className = '';
+      out.textContent = dryRun ? 'Validating...' : 'Applying changes...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBusy(false);
+          out.className = res.ok ? 'ok' : 'err';
+          out.textContent = res.summary;
+          if (res.ok && !dryRun) {
+            box.value = '';
+          }
+        })
+        .withFailureHandler(err => {
+          setBusy(false);
+          out.className = 'err';
+          out.textContent = 'Script Error:\n' + err.message;
+        })
+        .processSidebarJson(raw, dryRun);
+    }
+  </script>
+</body>
+</html>
