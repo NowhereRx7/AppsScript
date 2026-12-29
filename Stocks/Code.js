@@ -5,7 +5,7 @@ function onOpen() {
   ui.createMenu('Import')
     .addItem('Import All (API)', nameof({ importAll }))
     .addItem('Positions (API)', nameof({importPositions}))
-    .addItem('Transactions (API)', nameof({ importTxApi }))
+    .addItem('Transactions (API)', nameof({ importTransactions }))
     .addItem('Show Authorization Sidebar', 'Schwab.showSidebar_')
     //.addItem('Transactions (Current Sheet)', 'importTransactionsSheet')
     .addToUi();
@@ -13,7 +13,7 @@ function onOpen() {
 
 function importAll() {
   importPositions()
-  importTransactionsSheet()
+  importTransactions()
 }
 
 /**
@@ -70,7 +70,7 @@ function importPositions() {
 /**
  * Imports transactions from Schwab account.
  */
-function importTxApi() {
+function importTransactions() {
   Logger.log("Importing dividend transactions from Schwab API...");
   const sheetTx = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DivTx");
   if (sheetTx.getLastRow() > 1) {
