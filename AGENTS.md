@@ -17,3 +17,9 @@ This is a Google Apps Script (clasp-managed) workspace: two independent bound-sc
 - `Stocks/TaxLots.js` intentionally filters the `$$$$` cash pseudo-symbol row; keep it when touching position logic.
 - Date handling in `Stocks` mixes UTC and local time deliberately (`trimDivTx`, `importTxApi`) to absorb broker batch boundaries — changing timezone logic will break import dedup.
 - Prettier is installed but has no config file — format defaults apply; files use 2-space indent, single quotes.
+
+## Repo & upstream
+
+- Remote `origin`: https://github.com/NowhereRx7/AppsScript.git (public), branch `main` with upstream tracking set.
+- The repo is PUBLIC: never commit `.clasprc.json` (clasp OAuth credentials) or real secrets; secrets belong in Apps Script script properties, never in source.
+- `.gitignore` uses an ignore-everything-then-allowlist strategy; `node_modules/` and `**/.clasprc.json` are explicitly excluded.
